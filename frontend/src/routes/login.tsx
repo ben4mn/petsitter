@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { Button } from '../components/ui/Button';
 import { Input, Label } from '../components/ui/Input';
-import { ApiError } from '../lib/api';
+import { api, ApiError } from '../lib/api';
 
 export function Login() {
   const { login } = useAuth();
@@ -30,6 +30,7 @@ export function Login() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to see today's plan.">
+      <FleetSignIn />
       <form onSubmit={submit} className="space-y-4">
         <div>
           <Label htmlFor="email">Email</Label>
@@ -62,6 +63,43 @@ export function Login() {
         Invited? <Link to="/register" className="text-accent hover:text-accent-hover font-medium">Create your account</Link>
       </p>
     </AuthLayout>
+  );
+}
+
+// Optional owner single sign-on (fleet-auth). Renders nothing unless the server has it enabled.
+function FleetSignIn() {
+  const [href, setHref] = useState<string | null>(null);
+  useEffect(() => {
+    api
+      .get<{ enabled: boolean; ssoUrl?: string }>('/auth/fleet?return=%2Ftoday')
+      .then((r) => setHref(r.enabled && r.ssoUrl ? r.ssoUrl : null))
+      .catch(() => setHref(null));
+  }, []);
+  if (!href) return null;
+  return (
+    <div className="mb-5">
+      <a
+        href={href}
+        className="inline-flex items-center justify-center gap-2 rounded-[10px] font-medium transition-colors no-tap bg-accent text-white hover:bg-accent-hover h-12 px-5 text-base w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+      >
+        <FaceIdIcon />
+        Sign in with Face ID
+      </a>
+      <div className="mt-5 flex items-center gap-3 text-[12px] uppercase tracking-widest text-ink-3">
+        <span className="h-px flex-1 bg-rule" />
+        or with email
+        <span className="h-px flex-1 bg-rule" />
+      </div>
+    </div>
+  );
+}
+
+function FaceIdIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" />
+      <path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a3.5 3.5 0 0 0 5 0" />
+    </svg>
   );
 }
 

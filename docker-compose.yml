@@ -34,6 +34,10 @@ services:
       NODE_ENV: ${NODE_ENV}
       PORT: ${PORT}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      # Optional fleet-auth SSO for the owner; off unless one of these is set (see backend/src/fleet-auth).
+      FLEET_AUTH_ENABLED: ${FLEET_AUTH_ENABLED:-}
+      FLEET_AUTH_PUBKEY: ${FLEET_AUTH_PUBKEY:-}
+      FLEET_AUTH_USER: ${FLEET_AUTH_USER:-}
     volumes:
       - petsitter_uploads:/app/uploads
     expose:
