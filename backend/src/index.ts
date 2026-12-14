@@ -11,6 +11,7 @@ import { pushRouter } from './routes/push.js';
 import { chatRouter } from './routes/chat.js';
 import { adminRouter } from './routes/admin.js';
 import { startScheduler } from './services/scheduler.js';
+import { fleetAuthRouter } from './fleet-auth/index.js';
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3032);
@@ -56,6 +57,7 @@ app.use(
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
+app.use(fleetAuthRouter); // optional SSO; inert unless FLEET_AUTH_ENABLED / FLEET_AUTH_PUBKEY is set
 app.use('/api/auth', authRouter);
 app.use('/api/trip', tripRouter);
 app.use('/api/tasks', tasksRouter);
